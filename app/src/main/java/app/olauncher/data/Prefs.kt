@@ -87,6 +87,8 @@ class Prefs(context: Context) {
     private val APP_USER_SWIPE_LEFT = "APP_USER_SWIPE_LEFT"
     private val APP_USER_SWIPE_RIGHT = "APP_USER_SWIPE_RIGHT"
     private val CLOCK_APP_PACKAGE = "CLOCK_APP_PACKAGE"
+    private val SECOND_CLOCK_TIME_ZONE = "SECOND_CLOCK_TIME_ZONE"
+    private val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
     private val CLOCK_APP_USER = "CLOCK_APP_USER"
     private val CLOCK_APP_CLASS_NAME = "CLOCK_APP_CLASS_NAME"
     private val CALENDAR_APP_PACKAGE = "CALENDAR_APP_PACKAGE"
@@ -416,6 +418,15 @@ class Prefs(context: Context) {
     var appUserSwipeRight: String
         get() = prefs.getString(APP_USER_SWIPE_RIGHT, "").toString()
         set(value) = prefs.edit { putString(APP_USER_SWIPE_RIGHT, value).apply() }
+
+    var showSecondClock: Boolean
+        get() = prefs.getBoolean(SHOW_SECOND_CLOCK, true)
+        set(value) = prefs.edit { putBoolean(SHOW_SECOND_CLOCK, value).apply() }
+
+    // Timezone ID shown by the second home screen clock, e.g. "Europe/London"
+    var secondClockTimeZone: String
+        get() = prefs.getString(SECOND_CLOCK_TIME_ZONE, "UTC").toString()
+        set(value) = prefs.edit { putString(SECOND_CLOCK_TIME_ZONE, value).apply() }
 
     var clockAppPackage: String
         get() = prefs.getString(CLOCK_APP_PACKAGE, "").toString()

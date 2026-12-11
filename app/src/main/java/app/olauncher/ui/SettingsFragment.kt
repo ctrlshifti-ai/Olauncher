@@ -91,6 +91,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateAlignment()
         populateStatusBar()
         populateDateTime()
+        populateSecondClock()
         populateSwipeApps()
         populateActionHints()
         initClickListeners()
@@ -117,6 +118,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.alignment -> showAlignmentMenu(view)
             R.id.statusBar -> toggleStatusBar()
             R.id.dateTime -> showDateTimeMenu(view)
+            R.id.secondClockOnOff -> toggleSecondClock()
             R.id.appThemeText -> showAppThemeMenu(view, showSystem = false)
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
@@ -186,6 +188,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.alignment.setOnClickListener(this)
         binding.statusBar.setOnClickListener(this)
         binding.dateTime.setOnClickListener(this)
+        binding.secondClockOnOff.setOnClickListener(this)
         binding.swipeLeftApp.setOnClickListener(this)
         binding.swipeRightApp.setOnClickListener(this)
         binding.appThemeText.setOnClickListener(this)
@@ -353,6 +356,16 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireActivity().window.hideStatusBar()
             binding.statusBar.text = getString(R.string.off)
         }
+    }
+
+    private fun toggleSecondClock() {
+        prefs.showSecondClock = !prefs.showSecondClock
+        populateSecondClock()
+        viewModel.toggleDateTime() // refreshes the clocks on the home screen
+    }
+
+    private fun populateSecondClock() {
+        binding.secondClockOnOff.text = getString(if (prefs.showSecondClock) R.string.on else R.string.off)
     }
 
     private fun toggleDateTime(selected: Int) {

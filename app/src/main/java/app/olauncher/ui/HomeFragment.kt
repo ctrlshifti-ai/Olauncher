@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -47,6 +48,7 @@ import app.olauncher.listener.ViewSwipeTouchListener
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -91,6 +93,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             // Home button for recents feature disabled
             // R.id.recents -> {}
             R.id.clock -> openClockApp()
+            R.id.secondClock, R.id.secondClockLabel -> chooseSecondClockTimeZone()
             R.id.date -> openCalendarApp()
             R.id.setDefaultLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.tvScreenTime -> openScreenTimeDigitalWellbeing()
@@ -227,6 +230,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         // Home button for recents feature disabled
         // binding.recents.setOnClickListener(this)
         binding.clock.setOnClickListener(this)
+        binding.secondClock.setOnClickListener(this)
+        binding.secondClockLabel.setOnClickListener(this)
         binding.date.setOnClickListener(this)
         binding.clock.setOnLongClickListener(this)
         binding.date.setOnLongClickListener(this)
@@ -258,6 +263,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val verticalGravity = if (prefs.homeBottomAlignment) Gravity.BOTTOM else Gravity.CENTER_VERTICAL
         binding.homeAppsLayout.gravity = horizontalGravity or verticalGravity
         binding.dateTimeLayout.gravity = horizontalGravity
+        alignMainClock(horizontalGravity)
         binding.homeApp1.gravity = horizontalGravity
         binding.homeApp2.gravity = horizontalGravity
         binding.homeApp3.gravity = horizontalGravity
@@ -272,6 +278,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.dateTimeLayout.isVisible = prefs.dateTimeVisibility != Constants.DateTime.OFF
         binding.clock.isVisible = Constants.DateTime.isTimeVisible(prefs.dateTimeVisibility)
         binding.date.isVisible = Constants.DateTime.isDateVisible(prefs.dateTimeVisibility)
+        populateSecondClock()
 
 //        var dateText = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date())
         val dateFormat = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
@@ -284,6 +291,43 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 dateText = getString(R.string.day_battery, dateText, battery)
         }
         binding.date.text = dateText.replace(".,", ",")
+    }
+
+    private fun populateSecondClock() {
+        val showTime = prefs.showSecondClock && Constants.DateTime.isTimeVisible(prefs.dateTimeVisibility)
+        // Hiding the whole column lets the main clock re-center across the full width
+        binding.secondClockColumn.isVisible = showTime
+        alignMainClock()
+
+        val zoneId = prefs.secondClockTimeZone
+        binding.secondClock.timeZone = zoneId
+        binding.secondClockLabel.text = timeZoneLabel(zoneId)
+    }
+
+    // Both clocks: each centered in its half. Primary clock alone: follow the home alignment.
+    private fun alignMainClock(horizontalGravity: Int = prefs.homeAlignment) {
+        binding.mainClockColumn.gravity =
+            if (binding.secondClockColumn.isVisible) Gravity.CENTER_HORIZONTAL else horizontalGravity
+    }
+
+    // "America/New_York" -> "New York"
+    private fun timeZoneLabel(zoneId: String): String =
+        zoneId.substringAfterLast("/").replace("_", " ")
+
+    // Shows every city timezone (e.g. "Asia/Tokyo"), sorted by city name
+    private fun chooseSecondClockTimeZone() {
+        val zoneIds = TimeZone.getAvailableIDs()
+            .filter { it.contains("/") && !it.startsWith("Etc/") && !it.startsWith("SystemV/") }
+            .sortedBy { timeZoneLabel(it) }
+        val labels = zoneIds.map { "${timeZoneLabel(it)}  (${it.substringBefore("/")})" }.toTypedArray()
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Second clock timezone")
+            .setItems(labels) { _, which ->
+                prefs.secondClockTimeZone = zoneIds[which]
+                populateSecondClock()
+            }
+            .show()
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

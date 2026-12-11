@@ -14,6 +14,16 @@ The original launcher opens an app on its own as soon as your search narrows dow
 
 <img src="docs/fork/no-auto-open-search.jpg" alt="Searching for Chrome shows the matching app without opening it" width="250">
 
+### Secondary clock
+
+A second clock for another timezone sits next to the main clock on the home screen.
+
+- Tap the secondary clock (or the city name under it) to choose its timezone from a list of cities.
+- Turn it on or off in **Settings → Home screen → Secondary clock**.
+- With both clocks showing, each is centered in its own half of the screen. With only the main clock, it follows the **App alignment** setting.
+
+<img src="docs/fork/secondary-clock-home.jpg" alt="Home screen with the main clock and a secondary Toronto clock side by side" width="250"> <img src="docs/fork/secondary-clock-settings.jpg" alt="Secondary clock On/Off option in the Home screen settings" width="250">
+
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
     alt="Get it on Play Store"
     height="80" align="middle">](https://play.google.com/store/apps/details?id=app.olauncher)
