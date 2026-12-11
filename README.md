@@ -10,9 +10,11 @@ This is a personal fork of [tanujnotes/Olauncher](https://github.com/tanujnotes/
 
 ### No auto-open in search
 
-The original launcher opens an app on its own as soon as your search narrows down to a single result. This fork removes that: typing only filters the app list, and nothing opens until you tap an app (or press Enter on the keyboard to open the top result).
+The original launcher opens an app on its own as soon as your search narrows down to a single result. This fork turns that off by default: typing only filters the app list, and nothing opens until you tap an app (or press Enter on the keyboard to open the top result).
 
-<img src="docs/fork/no-auto-open-search.jpg" alt="Searching for Chrome shows the matching app without opening it" width="250">
+Want the original behaviour back? Turn on **Settings → Configuration → Auto open apps on match** (Off by default).
+
+<img src="docs/fork/no-auto-open-search.jpg" alt="Searching for Chrome shows the matching app without opening it" width="250"> <img src="docs/fork/auto-open-setting.jpg" alt="Auto open apps on match option in the new Configuration settings section" width="250">
 
 ### Secondary clock
 

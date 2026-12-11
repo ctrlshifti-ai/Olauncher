@@ -59,6 +59,10 @@ class AppDrawerAdapter(
         }
     }
 
+    private var autoLaunch = true
+    private var isBangSearch = false
+    private var autoLaunchedQuery: String? = null
+    var allowAutoLaunch = true
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
 
@@ -127,6 +131,9 @@ class AppDrawerAdapter(
     private fun createAppFilter(): Filter {
         return object : Filter() {
             override fun performFiltering(charSearch: CharSequence?): FilterResults {
+                isBangSearch = charSearch?.startsWith("!") ?: false
+                autoLaunch = allowAutoLaunch && (charSearch?.startsWith(" ")?.not() ?: true)
+
                 val appFilteredList = (if (charSearch.isNullOrBlank()) appsList
                 else appsList.filter { app ->
                     app !is AppModel.PrivateSpaceHeader && appLabelMatches(app.appLabel, charSearch)
@@ -142,9 +149,33 @@ class AppDrawerAdapter(
                 results?.values?.let {
                     val items = it as MutableList<AppModel>
                     appFilteredList = items
-                    submitList(appFilteredList)
+                    submitList(appFilteredList) {
+                        autoLaunch(constraint?.toString())
+                    }
                 }
             }
+        }
+    }
+
+    private fun autoLaunch(query: String?) {
+        // App list refreshes re-run the current query, so launch only once until it changes
+        if (query == autoLaunchedQuery) return
+        autoLaunchedQuery = null
+        try {
+            if (itemCount == 1
+                && autoLaunch
+                && isBangSearch.not()
+                && flag == Constants.FLAG_LAUNCH_APP
+                && appFilteredList.isNotEmpty()
+                && appFilteredList[0] !is AppModel.PrivateSpaceHeader
+                // Skip the empty bottom-padding item, left alone when the app list is empty
+                && appFilteredList[0].appPackage.isNotEmpty()
+            ) {
+                autoLaunchedQuery = query
+                appClickListener(appFilteredList[0])
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

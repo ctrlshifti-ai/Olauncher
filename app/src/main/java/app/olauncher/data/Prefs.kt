@@ -89,6 +89,7 @@ class Prefs(context: Context) {
     private val CLOCK_APP_PACKAGE = "CLOCK_APP_PACKAGE"
     private val SECOND_CLOCK_TIME_ZONE = "SECOND_CLOCK_TIME_ZONE"
     private val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
+    private val AUTO_OPEN_APPS = "AUTO_OPEN_APPS"
     private val CLOCK_APP_USER = "CLOCK_APP_USER"
     private val CLOCK_APP_CLASS_NAME = "CLOCK_APP_CLASS_NAME"
     private val CALENDAR_APP_PACKAGE = "CALENDAR_APP_PACKAGE"
@@ -418,6 +419,11 @@ class Prefs(context: Context) {
     var appUserSwipeRight: String
         get() = prefs.getString(APP_USER_SWIPE_RIGHT, "").toString()
         set(value) = prefs.edit { putString(APP_USER_SWIPE_RIGHT, value).apply() }
+
+    // Open an app as soon as the search narrows to one match. Off by default in this fork.
+    var autoOpenApps: Boolean
+        get() = prefs.getBoolean(AUTO_OPEN_APPS, false)
+        set(value) = prefs.edit { putBoolean(AUTO_OPEN_APPS, value).apply() }
 
     var showSecondClock: Boolean
         get() = prefs.getBoolean(SHOW_SECOND_CLOCK, true)

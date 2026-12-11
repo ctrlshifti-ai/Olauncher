@@ -92,6 +92,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateStatusBar()
         populateDateTime()
         populateSecondClock()
+        populateAutoOpenApps()
         populateSwipeApps()
         populateActionHints()
         initClickListeners()
@@ -119,6 +120,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.statusBar -> toggleStatusBar()
             R.id.dateTime -> showDateTimeMenu(view)
             R.id.secondClockOnOff -> toggleSecondClock()
+            R.id.autoOpenApps -> toggleAutoOpenApps()
             R.id.appThemeText -> showAppThemeMenu(view, showSystem = false)
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
@@ -189,6 +191,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.statusBar.setOnClickListener(this)
         binding.dateTime.setOnClickListener(this)
         binding.secondClockOnOff.setOnClickListener(this)
+        binding.autoOpenApps.setOnClickListener(this)
         binding.swipeLeftApp.setOnClickListener(this)
         binding.swipeRightApp.setOnClickListener(this)
         binding.appThemeText.setOnClickListener(this)
@@ -356,6 +359,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireActivity().window.hideStatusBar()
             binding.statusBar.text = getString(R.string.off)
         }
+    }
+
+    private fun toggleAutoOpenApps() {
+        prefs.autoOpenApps = !prefs.autoOpenApps
+        populateAutoOpenApps()
+    }
+
+    private fun populateAutoOpenApps() {
+        binding.autoOpenApps.text = getString(if (prefs.autoOpenApps) R.string.on else R.string.off)
     }
 
     private fun toggleSecondClock() {
