@@ -22,12 +22,15 @@ import app.olauncher.databinding.AdapterAppDrawerBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
+import app.olauncher.helper.AppIcons
 import app.olauncher.helper.isSystemApp
+import app.olauncher.helper.setTextWithIcon
 import app.olauncher.helper.showKeyboard
 
 class AppDrawerAdapter(
     private var flag: Int,
     private val appLabelGravity: Int,
+    private val showAppIcons: Boolean,
     private val appClickListener: (AppModel) -> Unit,
     private val appInfoListener: (AppModel) -> Unit,
     private val appDeleteListener: (AppModel) -> Unit,
@@ -112,6 +115,7 @@ class AppDrawerAdapter(
                 is ViewHolder -> holder.bind(
                     flag,
                     appLabelGravity,
+                    showAppIcons,
                     myUserHandle,
                     appModel,
                     appClickListener,
@@ -222,6 +226,7 @@ class AppDrawerAdapter(
         fun bind(
             flag: Int,
             appLabelGravity: Int,
+            showAppIcon: Boolean,
             myUserHandle: UserHandle,
             appModel: AppModel,
             clickListener: (AppModel) -> Unit,
@@ -235,10 +240,12 @@ class AppDrawerAdapter(
             appTitle.visibility = View.VISIBLE
 
             // Show indicators in title based on app type and state
-            appTitle.text = buildString {
+            val label = buildString {
                 append(appModel.appLabel)
                 if (appModel.isNew) append(" ✦")
             }
+            val icon = if (showAppIcon) AppIcons.get(root.context, appModel.appPackage, appModel.user) else null
+            appTitle.setTextWithIcon(label, icon)
             appTitle.gravity = appLabelGravity
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
 

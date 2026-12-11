@@ -31,6 +31,7 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.helper.AppIcons
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
@@ -42,6 +43,7 @@ import app.olauncher.helper.openCalendar
 import app.olauncher.helper.openCameraApp
 import app.olauncher.helper.openDialerApp
 import app.olauncher.helper.setPlainWallpaperByTheme
+import app.olauncher.helper.setTextWithIcon
 import app.olauncher.helper.showToast
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
@@ -448,7 +450,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 val shortcuts = launcherApps.getShortcuts(query, userHandle)
                 // Check if our shortcut still exists
                 if (shortcuts?.any { it.id == shortcutId } == true) {
-                    textView.text = appName
+                    showHomeAppName(textView, appName, packageName, userHandle)
                     return true
                 }
                 textView.text = ""
@@ -462,11 +464,17 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         // Regular app check
         if (isPackageInstalled(requireContext(), packageName, userString)) {
-            textView.text = appName
+            showHomeAppName(textView, appName, packageName, userHandle)
             return true
         }
         textView.text = ""
         return false
+    }
+
+    // Home app name, with its icon in front when "Show app icon" is on
+    private fun showHomeAppName(textView: TextView, appName: String, packageName: String, user: android.os.UserHandle) {
+        val icon = if (prefs.showAppIcons) AppIcons.get(requireContext(), packageName, user) else null
+        textView.setTextWithIcon(appName, icon)
     }
 
     private fun hideHomeApps() {

@@ -90,6 +90,7 @@ class Prefs(context: Context) {
     private val SECOND_CLOCK_TIME_ZONE = "SECOND_CLOCK_TIME_ZONE"
     private val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
     private val AUTO_OPEN_APPS = "AUTO_OPEN_APPS"
+    private val SHOW_APP_ICONS = "SHOW_APP_ICONS"
     private val CLOCK_APP_USER = "CLOCK_APP_USER"
     private val CLOCK_APP_CLASS_NAME = "CLOCK_APP_CLASS_NAME"
     private val CALENDAR_APP_PACKAGE = "CALENDAR_APP_PACKAGE"
@@ -424,6 +425,11 @@ class Prefs(context: Context) {
     var autoOpenApps: Boolean
         get() = prefs.getBoolean(AUTO_OPEN_APPS, false)
         set(value) = prefs.edit { putBoolean(AUTO_OPEN_APPS, value).apply() }
+
+    // Show each app's icon before its name, in the app list and on the home screen
+    var showAppIcons: Boolean
+        get() = prefs.getBoolean(SHOW_APP_ICONS, false)
+        set(value) = prefs.edit { putBoolean(SHOW_APP_ICONS, value).apply() }
 
     var showSecondClock: Boolean
         get() = prefs.getBoolean(SHOW_SECOND_CLOCK, true)

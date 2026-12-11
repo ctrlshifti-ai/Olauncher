@@ -168,6 +168,7 @@
     <string name="secondary_clock">Secondary clock</string>
     <string name="configuration">Configuration</string>
     <string name="auto_open_apps_on_match">Auto open apps on match</string>
+    <string name="show_app_icon">Show app icon</string>
     <string name="hey">Hey</string>
     <string name="more_features">More features…</string>
     <string name="new_year_wish">Here\'s to a year better than any before. Happy new year!</string>
