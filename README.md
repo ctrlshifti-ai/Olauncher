@@ -4,6 +4,16 @@
 # Olauncher | Minimal AF Launcher
 AF stands for Ad-Free! :D
 
+## About this fork
+
+This is a personal fork of [tanujnotes/Olauncher](https://github.com/tanujnotes/Olauncher) with these custom changes:
+
+### No auto-open in search
+
+The original launcher opens an app on its own as soon as your search narrows down to a single result. This fork removes that: typing only filters the app list, and nothing opens until you tap an app (or press Enter on the keyboard to open the top result).
+
+<img src="docs/fork/no-auto-open-search.jpg" alt="Searching for Chrome shows the matching app without opening it" width="250">
+
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
     alt="Get it on Play Store"
     height="80" align="middle">](https://play.google.com/store/apps/details?id=app.olauncher)
