@@ -24,6 +24,7 @@ import androidx.navigation.findNavController
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.ActivityMainBinding
+import app.olauncher.helper.AppIcons
 import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hasBeenDays
 import app.olauncher.helper.hasBeenHours
@@ -140,20 +141,27 @@ class MainActivity : AppCompatActivity() {
     private fun registerShortcutCallback() {
         val launcherApps = getSystemService(LauncherApps::class.java)
         launcherAppsCallback = object : LauncherApps.Callback() {
-            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) = Unit
+            // Forget cached icons of changed apps, so "Show app icon" picks up new icons
+            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) =
+                AppIcons.forget(packageName)
+
+            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) =
+                AppIcons.forget(packageName)
+
+            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) =
+                AppIcons.forget(packageName)
+
             override fun onPackagesAvailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = packageNames.forEach { AppIcons.forget(it) }
 
             override fun onPackagesUnavailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = packageNames.forEach { AppIcons.forget(it) }
 
             override fun onShortcutsChanged(
                 packageName: String,

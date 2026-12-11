@@ -13,7 +13,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -21,6 +25,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.core.widget.addTextChangedListener
 import androidx.core.view.setPadding
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
@@ -316,20 +321,57 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun timeZoneLabel(zoneId: String): String =
         zoneId.substringAfterLast("/").replace("_", " ")
 
-    // Shows every city timezone (e.g. "Asia/Tokyo"), sorted by city name
+    // Lets the user search and pick a timezone for the secondary clock
     private fun chooseSecondClockTimeZone() {
-        val zoneIds = TimeZone.getAvailableIDs()
-            .filter { it.contains("/") && !it.startsWith("Etc/") && !it.startsWith("SystemV/") }
-            .sortedBy { timeZoneLabel(it) }
-        val labels = zoneIds.map { "${timeZoneLabel(it)}  (${it.substringBefore("/")})" }.toTypedArray()
+        val zoneIds = listOf("UTC") + cityTimeZoneIds()
+        val labels = zoneIds.map { zoneId ->
+            if (zoneId.contains("/")) "${timeZoneLabel(zoneId)}  (${zoneId.substringBefore("/")})" else zoneId
+        }
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Second clock timezone")
-            .setItems(labels) { _, which ->
-                prefs.secondClockTimeZone = zoneIds[which]
-                populateSecondClock()
-            }
+        val context = requireContext()
+        val listAdapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, labels.toMutableList())
+        val search = EditText(context).apply {
+            hint = getString(R.string.search_city)
+            isSingleLine = true
+        }
+        val list = ListView(context).apply { adapter = listAdapter }
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24.dpToPx(), 8.dpToPx(), 24.dpToPx(), 0)
+            addView(search)
+            addView(list)
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.secondary_clock_timezone)
+            .setView(content)
             .show()
+
+        search.addTextChangedListener { listAdapter.filter.filter(it) }
+        list.setOnItemClickListener { _, _, position, _ ->
+            // The list may be filtered, so look the zone up by its label
+            val zoneId = zoneIds[labels.indexOf(listAdapter.getItem(position))]
+            prefs.secondClockTimeZone = zoneId
+            populateSecondClock()
+            dialog.dismiss()
+        }
+    }
+
+    // City timezones (e.g. "Asia/Tokyo") without legacy aliases, sorted by city name
+    private fun cityTimeZoneIds(): List<String> {
+        val regions = setOf("Africa", "America", "Antarctica", "Asia", "Atlantic", "Australia", "Europe", "Indian", "Pacific")
+        return TimeZone.getAvailableIDs()
+            .filter { it.substringBefore("/") in regions }
+            .map { modernTimeZoneId(it) } // e.g. "Asia/Calcutta" -> "Asia/Kolkata"
+            .distinct()
+            .sortedBy { timeZoneLabel(it) }
+    }
+
+    // Current IANA name for an alias, where the system can tell us (Android 12+)
+    private fun modernTimeZoneId(zoneId: String): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return zoneId
+        val ianaId = android.icu.util.TimeZone.getIanaID(zoneId)
+        return if (ianaId.isNullOrEmpty() || ianaId == android.icu.util.TimeZone.UNKNOWN_ZONE_ID) zoneId else ianaId
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -473,8 +515,20 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     // Home app name, with its icon in front when "Show app icon" is on
     private fun showHomeAppName(textView: TextView, appName: String, packageName: String, user: android.os.UserHandle) {
-        val icon = if (prefs.showAppIcons) AppIcons.get(requireContext(), packageName, user) else null
+        if (!prefs.showAppIcons) {
+            textView.text = appName
+            return
+        }
+        val icon = AppIcons.getCached(packageName, user)
         textView.setTextWithIcon(appName, icon)
+        if (icon != null) return
+
+        // Not loaded yet: show the name now, add the icon once it's ready
+        AppIcons.loadAsync(requireContext(), packageName, user) {
+            // Skip if the screen is gone or this slot now shows a different app
+            if (view == null || textView.text.toString().trim() != appName.trim()) return@loadAsync
+            textView.setTextWithIcon(appName, AppIcons.getCached(packageName, user))
+        }
     }
 
     private fun hideHomeApps() {

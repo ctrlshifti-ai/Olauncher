@@ -166,6 +166,8 @@
     <string name="alignment_changed">Alignment changed ✅</string>
     <string name="home_screen">Home screen</string>
     <string name="secondary_clock">Secondary clock</string>
+    <string name="secondary_clock_timezone">Secondary clock timezone</string>
+    <string name="search_city">Search city</string>
     <string name="configuration">Configuration</string>
     <string name="auto_open_apps_on_match">Auto open apps on match</string>
     <string name="show_app_icon">Show app icon</string>

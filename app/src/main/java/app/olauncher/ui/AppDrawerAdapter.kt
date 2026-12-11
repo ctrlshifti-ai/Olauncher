@@ -116,6 +116,7 @@ class AppDrawerAdapter(
                     flag,
                     appLabelGravity,
                     showAppIcons,
+                    { refreshApp(appModel) },
                     myUserHandle,
                     appModel,
                     appClickListener,
@@ -128,6 +129,12 @@ class AppDrawerAdapter(
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    // Redraws one app row, e.g. once its icon has loaded
+    private fun refreshApp(appModel: AppModel) {
+        val position = appFilteredList.indexOf(appModel)
+        if (position >= 0) notifyItemChanged(position)
     }
 
     override fun getFilter(): Filter = this.appFilter
@@ -227,6 +234,7 @@ class AppDrawerAdapter(
             flag: Int,
             appLabelGravity: Int,
             showAppIcon: Boolean,
+            onIconLoaded: () -> Unit,
             myUserHandle: UserHandle,
             appModel: AppModel,
             clickListener: (AppModel) -> Unit,
@@ -244,7 +252,12 @@ class AppDrawerAdapter(
                 append(appModel.appLabel)
                 if (appModel.isNew) append(" ✦")
             }
-            val icon = if (showAppIcon) AppIcons.get(root.context, appModel.appPackage, appModel.user) else null
+            var icon: android.graphics.drawable.Drawable? = null
+            if (showAppIcon) {
+                icon = AppIcons.getCached(appModel.appPackage, appModel.user)
+                // Not loaded yet: show the name now, redraw the row once the icon is ready
+                if (icon == null) AppIcons.loadAsync(root.context, appModel.appPackage, appModel.user, onIconLoaded)
+            }
             appTitle.setTextWithIcon(label, icon)
             appTitle.gravity = appLabelGravity
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
